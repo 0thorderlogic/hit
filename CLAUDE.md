@@ -13,20 +13,47 @@ The website is `index.html`, `legal.html` and `assets/` in this folder. Cloudfla
 | Gradle caches | `/mnt/data/devtools/gradle-home` |
 | Debug signing key | `/mnt/data/devtools/android-user-home` |
 
-`/mnt/data/devtools/env.sh` sets all of these. Load it, then test and build:
+`/mnt/data/devtools/env.sh` sets all of these.
+
+## Build an APK
+
+Run from this folder. It takes about 4 minutes, runs the tests, and leaves `hit.apk` here (git ignores it).
+
+Test build, signed with the debug key:
 
 ```bash
-source /mnt/data/devtools/env.sh && gradle --console=plain testReleaseUnitTest assembleRelease
+source /mnt/data/devtools/env.sh
+gradle --no-daemon --console=plain testReleaseUnitTest assembleRelease
+cp /mnt/data/devtools/build/habitgrid/app/outputs/apk/release/app-release.apk hit.apk
 ```
 
-The APK is written to `/mnt/data/devtools/build/habitgrid/app/outputs/apk/release/app-release.apk`.
+Release build, which can update a copy installed from GitHub. Run this first, in the same terminal, with `KEYS` set to the folder that holds `hit-release.jks` and `password.txt`:
 
+```bash
+set -a; source "$KEYS/password.txt"; KEYSTORE_FILE="$KEYS/hit-release.jks"; set +a
+```
+
+Check who signed it:
+
+```bash
+/opt/android-sdk/build-tools/35.0.0/apksigner verify --print-certs hit.apk
+```
+
+The release key says `CN=hit` and its SHA-256 starts with `608e8657`.
+
+Install on a phone connected by USB, with USB debugging on:
+
+```bash
+/opt/android-sdk/platform-tools/adb install -r hit.apk
+```
+
+- If it says the signatures don't match, the phone has a copy signed with the other key. Export the habits in Profile before uninstalling it, because uninstalling deletes them.
 - Command line only, no Android Studio. Install any new tools under `/mnt/data/devtools`.
 - Stop the emulator before building. Together they run out of memory.
 
 ## Releases
 
-Raise `versionCode` and `versionName` in `app/build.gradle.kts`, commit, then push a matching tag such as `v0.5.1`.
+Raise `versionCode` and `versionName` in `app/build.gradle.kts`, commit, then push a matching tag such as `v2.1`.
 GitHub Actions builds, signs and publishes `hit.apk`. The signing key is in the repo's GitHub secrets. Never commit it.
 
 ## Keep as is
