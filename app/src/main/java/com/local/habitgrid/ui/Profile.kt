@@ -208,6 +208,7 @@ fun ProfilePage(data: AppData) {
             small("hit.a115.xyz", "https://hit.a115.xyz")
             Box(Modifier.padding(vertical = 8.dp).size(width = 32.dp, height = 1.dp).background(look.line))
             small("Sounds by Kenney", "https://kenney.nl")
+            small("Privacy and terms", "https://hit.a115.xyz/legal")
             small("Licenses", "licenses")
         }
     }
