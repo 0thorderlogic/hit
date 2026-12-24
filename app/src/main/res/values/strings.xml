@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">hit</string>
+    <string name="widget_single_label">Habit</string>
+    <string name="widget_single_desc">One habit with its grid and a check-in button</string>
+    <string name="widget_small_label">Habit (small)</string>
+    <string name="widget_small_desc">A compact grid for one habit</string>
+    <string name="widget_compact_label">Multiple habits</string>
+    <string name="widget_compact_desc">Several habits, tap a day to check it off</string>
+</resources>

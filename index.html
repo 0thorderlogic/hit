@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>hit, a habit tracker</title>
+<meta name="claude:search" content="Website for hit, a habit tracker app for Android. Shows a working copy of the app inside a Pixel phone where you can tick habits off, a time locked button that gets annoyed when tapped too early, and a gallery of screens. Plain hero with a phone, then bold red and dark bands and colorful screen cards. App landing page, download page, product site.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A habit tracker for Android. Every day is a square. Free, no account, no server.">
+<link rel="canonical" href="https://hit.a115.xyz/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hit.a115.xyz/">
+<meta property="og:title" content="hit">
+<meta property="og:description" content="A habit tracker for Android. Every day is a square. Free, no account, no server.">
+<meta property="og:site_name" content="hit">
+<meta property="og:image" content="https://hit.a115.xyz/assets/social.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="The word hit beside two phones showing habits as grids of colored squares">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://hit.a115.xyz/assets/social.png">
+<meta name="twitter:image:alt" content="The word hit beside two phones showing habits as grids of colored squares">
+<link rel="icon" href="assets/icon.png">
+<link rel="preload" href="assets/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Gabarito;src:url(assets/gabarito.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:Figtree;src:url(assets/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:Nunito;src:url(assets/nunito-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Nunito;src:url(assets/nunito-800.woff2) format("woff2");font-weight:800;font-display:swap}
+:root{color-scheme:light dark;
+--canvas:light-dark(#f5f6f7,#111215);--surface:light-dark(#fff,#1c1e23);--sunken:light-dark(#e6e8ec,#2e323a);--line:light-dark(#dfe2e6,#30343c);--line-strong:light-dark(#858a93,#787e8a);
+--ink:light-dark(#17181c,#f4f5f7);--ink-muted:light-dark(#5a5f69,#a9afba);--sun:#ffc21a;--sun-edge:light-dark(#c98a00,#a87200);--on-sun:#17181c;--sea:light-dark(#1565d8,#6cabff);
+--leaf:light-dark(#08765c,#3ecfa5);--leaf-tint:light-dark(#dff5ee,#153a30);--coral:light-dark(#c42f27,#ff8a7e);
+--display:Gabarito,ui-rounded,system-ui,sans-serif;--text:Figtree,-apple-system,system-ui,sans-serif;--spring:cubic-bezier(.34,1.4,.64,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--canvas);color:var(--ink);font:400 17px/26px var(--text);-webkit-font-smoothing:antialiased;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}a{color:inherit;text-underline-offset:3px}p{margin:0;max-width:60ch;text-wrap:pretty}
+h2{margin:0;font:700 clamp(40px,6.4vw,76px)/1 var(--display);letter-spacing:-.025em;text-wrap:balance}
+h3{margin:0;font:600 22px/28px var(--display);letter-spacing:-.005em}
+.wrap{max-width:1200px;margin-inline:auto;padding-inline:max(16px,4vw)}.band{padding-block:clamp(64px,9vw,120px)}
+.btn{--fill:var(--surface);--rim:var(--line-strong);--on:var(--ink);display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;margin:0 0 4px;border:2px solid var(--rim);border-radius:16px;background:var(--fill);color:var(--on);box-shadow:0 4px 0 var(--rim);font:600 18px/24px var(--display);text-decoration:none;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform 80ms ease-out,box-shadow 80ms ease-out}
+.btn-main{--fill:var(--sun);--rim:var(--sun-edge);--on:var(--on-sun);border-color:var(--sun)}.btn:active{transform:translateY(4px);box-shadow:0 0 0 var(--rim)}
+:focus-visible{outline:3px solid var(--sea);outline-offset:6px;border-radius:8px}.btn:focus-visible{border-radius:16px}
+.shake{animation:shake .36s}@keyframes shake{20%,60%{translate:-6px 0}40%,80%{translate:6px 0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:center;gap:8px 24px;padding-block:16px;position:relative;z-index:2}
+header a{display:inline-flex;align-items:center;min-height:44px;font:600 18px/24px var(--display);text-decoration:none}header a:hover{text-decoration:underline}
+header img{width:44px;height:44px;border-radius:12px}header .home{margin-right:auto}
+@media(max-width:560px){header .opt{display:none}}
+</style>
+<header class="wrap">
+  <a class="home" href="#top" aria-label="hit, back to top"><img src="assets/icon.png" alt="" width="44" height="44"></a>
+  <a class="opt" href="#lock">Time lock</a>
+  <a class="opt" href="#screens">Screens</a>
+  <a class="opt" href="#sync">Sync</a>
+  <a href="https://github.com/0thorderlogic/hit">GitHub</a>
+</header>
+
+<style>
+.hero{position:relative;padding-block:clamp(8px,2vw,24px) 0;overflow:clip}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px clamp(32px,6vw,88px);align-items:center;position:relative}
+.hero h1{margin:0 0 0 -.04em;font:700 clamp(150px,24vw,320px)/.8 var(--display);letter-spacing:-.03em}
+.say{font-size:clamp(20px,2.2vw,26px);line-height:1.3;color:var(--ink-muted);margin-top:clamp(20px,3vw,36px)}.say b{color:var(--ink);font-weight:700}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.phone{position:relative;width:min(100%,400px);aspect-ratio:1187/2513;margin:8px auto 64px}
+.phone>img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.scr{position:absolute;left:3.6%;top:1.95%;width:92%;height:96%;border-radius:8.4%/3.8%;background:#0b0e12;overflow:hidden;container-type:inline-size;color:#fff;font-family:Nunito,system-ui,sans-serif;font-weight:800}
+.in{--u:calc(100cqw/540);position:absolute;inset:0}
+.in>.clock{position:absolute;left:calc(34*var(--u));top:calc(20*var(--u));font:600 calc(18*var(--u))/1.4 Nunito,sans-serif}
+.in>.name{position:absolute;left:calc(21*var(--u));top:calc(76*var(--u));font-size:calc(35*var(--u));line-height:1.3}
+.in>.bar{position:absolute;left:calc(320*var(--u));top:calc(70*var(--u));width:calc(202*var(--u))}
+.in>.nav{position:absolute;left:calc(85*var(--u));top:calc(1064*var(--u));width:calc(371*var(--u))}
+.in>.home{position:absolute;left:calc(199*var(--u));top:calc(1182*var(--u));width:calc(142*var(--u));height:calc(5*var(--u));border-radius:9px;background:#fff}
+.hab{position:absolute;left:calc(21*var(--u));width:calc(498*var(--u));display:grid;grid-template-columns:calc(58*var(--u)) 1fr auto calc(58*var(--u));gap:0 calc(16*var(--u));align-items:center}
+.hab>img{border-radius:calc(13*var(--u))}.hab b{display:block;font-size:calc(23*var(--u));line-height:1.25}.hab small{display:block;font:600 calc(17.5*var(--u))/1.25 Nunito,sans-serif;color:#9aa3af}
+.hab .n{font-size:calc(35*var(--u));line-height:1;color:var(--n)}
+.key{--f:#222a33;--e:#171d24;appearance:none;border:0;padding:0;width:calc(58*var(--u));height:calc(53*var(--u));margin-bottom:calc(5*var(--u));border-radius:calc(14*var(--u));background:var(--f);box-shadow:0 calc(5*var(--u)) 0 var(--e);color:#9aa3af;display:grid;place-items:center;cursor:pointer;position:relative;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background-color .25s,box-shadow .08s,transform .08s}
+.key::after{content:"";position:absolute;inset:-6px}.key svg{width:50%;height:50%}.key:active{transform:translateY(calc(5*var(--u)));box-shadow:0 0 0 var(--e)}
+.key.done{--f:var(--c);--e:var(--d);color:var(--t)}.key:focus-visible{outline:3px solid #6cabff;outline-offset:4px;border-radius:calc(14*var(--u))}
+.sq{grid-column:1/-1;display:grid;grid-template-columns:repeat(10,1fr);gap:calc(5.4*var(--u));margin-top:calc(13*var(--u))}
+.sq i{height:calc(36.6*var(--u));border-radius:calc(10*var(--u));background:var(--o)}.sq i.on{background:var(--c)}.pop{animation:pop .42s}@keyframes pop{0%{scale:.6}50%{scale:1.15}}
+.rule{position:absolute;left:calc(21*var(--u));right:calc(21*var(--u));height:1px;background:#262c35}
+.toast{position:absolute;z-index:1;left:50%;top:calc(1008*var(--u));translate:-50% 0;background:#eef1f6;color:#0b0e12;font-size:calc(20*var(--u));line-height:calc(52*var(--u));padding:0 calc(24*var(--u));border-radius:99px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}.toast.show{opacity:1}
+.try{position:absolute;left:0;right:0;bottom:20px;text-align:center}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.phone{width:min(84%,360px);margin-top:16px}.acts .btn{flex:1 1 200px}}
+</style>
+<main id="top">
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1>hit</h1>
+      <p class="say">/hit/ <em>verb</em> &nbsp;[<b>h</b>ab<b>it</b> + g<b>it</b>]</p>
+      <div class="acts">
+        <a class="btn btn-main" href="https://github.com/0thorderlogic/hit/releases/latest">Get the APK</a>
+      </div>
+    </div>
+    <div class="phone" role="group" aria-label="A working copy of the app">
+      <div class="scr"><div class="in" id="app">
+        <span class="clock" id="clock"></span><span class="name">hit</span>
+        <img class="bar" src="assets/bar.webp" alt="" width="404" height="114">
+        <img class="nav" src="assets/nav.webp" alt="" width="742" height="170"><span class="home"></span>
+        <div class="toast" role="status"></div>
+      </div></div>
+      <img src="assets/pixel-frame.webp" alt="" width="800" height="1694">
+    </div>
+  </div>
+</section>
+
+<style>
+#lock{background:#c42f27;color:#fff}#lock .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px clamp(32px,6vw,88px);align-items:center}
+#lock p{margin-top:24px;font-size:clamp(17px,1.6vw,20px);line-height:1.5}
+.big{background:#0b0e12;border-radius:24px;padding:clamp(20px,3vw,32px);font-family:Nunito,system-ui,sans-serif;font-weight:800}.big>div:first-child{container-type:inline-size}
+.big .hab{position:static;--u:calc(100cqw/498)}
+.big .toast{position:static;display:block;width:max-content;max-width:100%;margin:20px auto 0;translate:none;font-size:18px;font-weight:800;line-height:48px;padding:0 24px;opacity:1}
+@media(max-width:760px){#lock .wrap{grid-template-columns:minmax(0,1fr)}}
+#lock :focus-visible{outline-color:#fff}
+</style>
+<section class="band" id="lock">
+  <div class="wrap">
+    <div>
+      <h2>lock tick off till a certain time</h2>
+      <p>You can't have slept by 11 when it's half past six. Give a habit an opening time and it can't be checked off before then.</p>
+      <p id="when">Tap a locked button too often and it sulks.</p>
+    </div>
+    <div class="big" id="big"><div></div><div class="toast" role="status">Go on, tap the clock</div></div>
+  </div>
+</section>
+
+<style>
+#cheat .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px clamp(32px,6vw,88px);align-items:center}
+#cheat p.b{margin-top:24px;color:var(--ink-muted);font-size:clamp(17px,1.6vw,20px);line-height:1.5}
+.card{padding:clamp(20px,3vw,32px);border:1px solid var(--line);border-radius:24px;background:var(--surface);display:grid;gap:24px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:clamp(4px,1vw,10px);text-align:center;font:500 14px/20px var(--text);color:var(--ink-muted)}
+.days i{display:grid;place-items:center;height:clamp(40px,5vw,56px);border-radius:16px;margin-top:8px;background:var(--sun);color:var(--on-sun)}.days i svg{width:24px}.days i.miss{background:var(--sunken)}.days i.miss svg{visibility:hidden}
+.field{display:grid;gap:8px}.field label{font:600 14px/20px var(--text)}.field input{width:100%;height:52px;padding:0 16px;border:2px solid var(--line-strong);border-radius:16px;background:var(--surface);color:var(--ink);font:400 17px/26px var(--text)}
+.field input::placeholder{color:var(--ink-muted);opacity:1}.field input:focus-visible{border-color:var(--sea);outline-offset:-1px;border-radius:16px}.field p{font:500 14px/20px var(--text);color:var(--ink-muted);min-height:20px}
+.field input[aria-invalid=true]{border-color:var(--coral)}.field input[aria-invalid=true]~p{color:var(--coral)}
+.card.ok .field p{color:var(--leaf)}
+@media(max-width:760px){#cheat .wrap{grid-template-columns:minmax(0,1fr)}.card .btn{width:100%}}
+</style>
+<section class="band" id="cheat">
+  <div class="wrap">
+    <div>
+      <h2>i really did</h2>
+      <p class="b">Much like Holden Caulfield you can just say “i really did”, and you can check off things from previous days. Nobody has to know you're a phony.</p>
+    </div>
+    <form class="card" id="did" novalidate>
+      <h3>Did you really do it?</h3>
+      <div class="days" id="days"></div>
+      <div class="field">
+        <label for="oath">Type “i really did” to check it off</label>
+        <input id="oath" name="oath" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="oathnote">
+        <p id="oathnote" role="status"></p>
+      </div>
+      <div><button class="btn" type="submit">Check it off</button></div>
+    </form>
+  </div>
+</section>
+
+<style>
+#screens{padding-top:0}
+.rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 max(16px,4vw,calc((100vw - 1200px)/2 + 4vw)) 8px;scroll-padding-inline:max(16px,4vw,calc((100vw - 1200px)/2 + 4vw));margin-top:40px;scrollbar-width:none}.rail::-webkit-scrollbar{display:none}
+.rail figure{flex:0 0 min(78vw,340px);height:640px;margin:0;border-radius:24px;overflow:hidden;scroll-snap-align:start;padding:28px 28px 0;display:flex;flex-direction:column;gap:28px}
+.rail figcaption{font:700 34px/1.02 var(--display);letter-spacing:-.02em;min-height:104px;text-wrap:balance}.rail img{width:100%;height:auto;flex:none}
+.top{display:flex;align-items:end;justify-content:space-between;gap:24px}.arrows{display:flex;gap:12px}.arrows .btn{width:52px;padding:0}.arrows svg{width:24px}
+.fits{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:32px clamp(32px,5vw,72px);align-items:center;margin-top:clamp(56px,8vw,104px)}
+@media(max-width:760px){.fits{grid-template-columns:minmax(0,1fr)}.arrows{display:none}}
+</style>
+<section class="band" id="screens">
+  <div class="wrap top"><h2>whatitcando</h2><div class="arrows"><button class="btn" type="button" id="prev" aria-label="Previous screens"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="btn" type="button" id="next" aria-label="More screens"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+  <div class="rail" id="rail" tabindex="0" role="region" aria-label="Screens of the app">
+    <figure style="background:#ffc21a;color:#17181c"><figcaption>look back on the month</figcaption><img src="assets/screen-month.webp" alt="Grid screen: four habits, each with its last 30 days as squares" width="640" height="1355"></figure>
+    <figure style="background:#1565d8;color:#fff"><figcaption>or the week...</figcaption><img src="assets/screen-week.webp" alt="Week screen with a tick for each day" width="640" height="1355"></figure>
+    <figure style="background:#08765c;color:#fff"><figcaption>pin point the day it all went wrong</figcaption><img src="assets/screen-history.webp" alt="One habit's full history, streak and calendar" width="640" height="1355"></figure>
+    <figure style="background:#e6e8ec;color:#17181c"><figcaption>widgets for things you do every day</figcaption><img src="assets/screen-widgets.webp" alt="Two hit widgets on a home screen" width="640" height="1355" loading="lazy"></figure>
+    <figure style="background:#ffc21a;color:#17181c"><figcaption>streaks are stupid, but we have it</figcaption><img src="assets/screen-streak.webp" alt="116 day streak celebration" width="640" height="1355" loading="lazy"></figure>
+    <figure style="background:#1565d8;color:#fff"><figcaption>tint icons, also fonts, &amp; sounds</figcaption><img src="assets/screen-settings.webp" alt="Settings for tinted emoji, fonts, themes and sounds" width="640" height="1355" loading="lazy"></figure>
+  </div>
+  <div class="wrap fits">
+    <img src="assets/tablet.webp" alt="hit on a tablet: the grid on the left, one habit's calendar on the right" width="1500" height="985" loading="lazy">
+    <div><h3>works ok on foldables too...</h3></div>
+  </div>
+</section>
+
+<style>
+#sync{background:light-dark(#111215,#1c1e23);color:#f4f5f7}#sync .lead{margin-top:24px;font-size:clamp(17px,1.6vw,20px);line-height:1.5;color:#a9afba}
+#sync ol{list-style:none;margin:clamp(40px,5vw,64px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+#sync li{border-top:4px solid #ffc21a;padding-top:20px;font:600 22px/28px var(--display)}#sync .joke{margin-top:clamp(40px,5vw,56px);color:#a9afba}
+@media(max-width:760px){#sync ol{grid-template-columns:minmax(0,1fr)}}#sync :focus-visible{outline-color:#6cabff}
+</style>
+<section class="band" id="sync">
+  <div class="wrap">
+    <h2>there is no server</h2>
+    <p class="lead">No account either. The app doesn't even ask Android for internet access, so your habits stay on your phone until you move them. Two phones? You carry one file across.</p>
+    <ol><li>On the first phone, open Profile and choose Send sync file.</li><li>Open the file on the other phone with hit and choose Merge.</li><li>Do the same in the other direction to match them up.</li></ol>
+    <p class="joke">You can use Syncthing to manage it across several phones at once. Or better yet, why do you care so much, and why do you even have this many phones?</p>
+  </div>
+</section>
+
+<style>
+#get{background:var(--canvas)}#get .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px clamp(32px,6vw,88px);align-items:end}
+#get p{color:var(--ink-muted);margin-top:24px}#get .acts{margin-top:32px}#get aside p{margin-top:12px}
+footer{border-top:1px solid var(--line);padding-block:24px 40px;font:500 14px/20px var(--text);color:var(--ink-muted)}footer .wrap{display:flex;flex-wrap:wrap;gap:4px 24px}footer a{display:inline-flex;align-items:center;min-height:44px}footer span{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:760px){#get .wrap{grid-template-columns:minmax(0,1fr)}#get .btn{width:100%}}
+</style>
+<section class="band" id="get">
+  <div class="wrap">
+    <div><h2>go hit</h2>
+      <p>Download the APK from the latest release and open it on your phone. Android will ask you to allow installs from your browser the first time.</p>
+      <div class="acts"><a class="btn btn-main" href="https://github.com/0thorderlogic/hit/releases/latest">Get the APK</a></div></div>
+    <aside><h3>Also worth your time</h3>
+      <p><a href="https://habitkit.app/">HabitKit</a>, by Sebastian Röhl, which I only found out about after I had started this. He's a really great guy. Check out his work and donate if you have disposable income.</p></aside>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><a href="https://github.com/0thorderlogic/hit">Source on GitHub</a><a href="mailto:sanket@a115.xyz?subject=hit%20bug">Report a bug: sanket@a115.xyz</a><span>Sounds by&nbsp;<a href="https://kenney.nl">Kenney</a></span></div></footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const CLOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+// Same numbers as the app: fed up at 5 taps, forgets after 2.5 s, sulks for 10 s.
+const FED_UP=5,CALM=2500,SULK=10000,OPENS=22;
+const HABITS=[
+ {id:'run',name:'Morning run',sub:'Before work',n:9,top:152,c:'#22c55e',d:'#15803d',o:'#103622',num:'#bbf7d0',t:'#06170c',days:'011111111111001101110111111111'},
+ {id:'read',name:'Read',sub:'20 pages',n:3,top:381,c:'#f59e0b',d:'#b45309',o:'#4a2510',num:'#fde68a',t:'#1c0f02',days:'111111100111111101111011110111'},
+ {id:'guitar',name:'Guitar',sub:'Half an hour',n:2,top:610,c:'#3b82f6',d:'#1d4ed8',o:'#162858',num:'#bfdbfe',t:'#fff',days:'011011111101111111111111111011'},
+ {id:'sleep',name:'Sleep by 11',sub:'Phone out of the room',n:6,top:839,c:'#d946ef',d:'#a21caf',o:'#46154b',num:'#f5d0fe',t:'#fff',days:'111110111101110000010101111110',lock:1}];
+const early=()=>new Date().getHours()<OPENS;
+const mix=k=>{const a=[34,42,51],b=[239,68,68];return'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*k))+')'};
+
+function habit(h,box,say){
+  const el=document.createElement('div');el.className='hab';
+  el.style.cssText=`top:calc(${h.top}*var(--u));--c:${h.c};--d:${h.d};--o:${h.o};--n:${h.num};--t:${h.t}`;
+  el.innerHTML=`<img src="assets/icon-${h.id}.webp" alt="" width="116" height="116"><div><b>${h.name}</b><small></small></div><span class="n"></span><button type="button" class="key"></button><div class="sq" aria-hidden="true">${[...h.days].map(x=>`<i${x==='1'?' class="on"':''}></i>`).join('')}</div>`;
+  box.append(el);
+  const key=$('.key',el),today=$('.sq',el).lastElementChild,base=h.days.endsWith('1')?h.n-1:h.n;
+  let done=h.days.endsWith('1'),temper=0,timer;
+  const draw=()=>{
+    const locked=h.lock&&!done&&early();
+    key.classList.toggle('done',done);key.innerHTML=locked?CLOCK:CHECK;
+    key.style.cssText=locked&&temper?`--f:${mix(temper/FED_UP)};--e:${temper>=FED_UP?'#b91c1c':'#3a1c22'};color:${temper>2?'#fff':''}`:'';
+    key.setAttribute('aria-label',h.name+(locked?', locked until 10:00 PM':''));key.setAttribute('aria-pressed',done);
+    $('small',el).textContent=locked?'Opens at 10:00 PM':h.sub;
+    $('.n',el).textContent=base+(done?1:0);today.classList.toggle('on',done)};
+  key.onclick=()=>{
+    if(h.lock&&!done&&early()){
+      if(temper>=FED_UP)return;
+      temper++;clearTimeout(timer);timer=setTimeout(()=>{temper=0;draw()},temper>=FED_UP?SULK:CALM);
+      key.classList.remove('shake');void key.offsetWidth;key.classList.add('shake');
+      say(temper>=FED_UP?'Enough! It opens at 10:00 PM':'Opens at 10:00 PM');draw();return}
+    done=!done;draw();today.classList.remove('pop');void today.offsetWidth;today.classList.add('pop')};
+  draw();return draw}
+
+const app=$('#app'),toast=$('.toast',app);let hide;
+const draws=HABITS.map(h=>habit(h,app,m=>{toast.textContent=m;toast.classList.add('show');clearTimeout(hide);hide=setTimeout(()=>toast.classList.remove('show'),2200)}));
+for(const y of[363,592,821])app.insertAdjacentHTML('beforeend',`<span class="rule" style="top:calc(${y}*var(--u))"></span>`);
+const big=$('#big'),bigToast=$('.toast',big);
+draws.push(habit(HABITS[3],big.firstElementChild,m=>bigToast.textContent=m));
+
+function tick(){
+  const now=new Date(),t=now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+  $('#clock').textContent=t.replace(/ ?[AP]M/,'');
+  $('#when').textContent=early()?`It's ${t} where you are, so this one is shut. Tap it too often and it sulks.`:`It's ${t} where you are, so this one is open. Come back in the morning to annoy it.`;
+  if(!early()&&bigToast.textContent.startsWith('Go on, tap the'))bigToast.textContent='Open. Tick away';
+  draws.forEach(d=>d())}
+tick();setInterval(tick,15000);
+
+const days=$('#days');
+days.innerHTML=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((d,i)=>`<span>${d}<i${i===3?' class="miss"':''}>${CHECK}</i></span>`).join('');
+const form=$('#did'),oath=$('#oath'),note=$('#oathnote');
+oath.oninput=()=>{oath.removeAttribute('aria-invalid');note.textContent=''};
+form.onsubmit=e=>{e.preventDefault();
+  const v=oath.value.trim(),ok=v==='i really did'||v==='"i really did"',day=days.children[3].lastElementChild;
+  form.classList.toggle('ok',ok);
+  if(!ok){oath.setAttribute('aria-invalid','true');note.textContent='Type it exactly, all lowercase';oath.classList.remove('shake');void oath.offsetWidth;oath.classList.add('shake');oath.focus();return}
+  oath.removeAttribute('aria-invalid');day.classList.remove('miss');day.classList.add('pop');note.textContent='Checked off. Sure you did.'};
+
+const rail=$('#rail'),go=d=>rail.scrollBy({left:d*356,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+$('#prev').onclick=()=>go(-1);$('#next').onclick=()=>go(1);
+rail.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();go(d)}};
+}
+</script>
+<script type="module">const h=self.claude?.hot,o=document.getElementById('oath');if(h){h.snapshot?.(()=>({oath:o.value}));h.ready?.(d=>{if(d?.oath)o.value=d.oath})}</script>
+</body>
+</html>
