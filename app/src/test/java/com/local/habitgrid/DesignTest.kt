@@ -68,6 +68,7 @@ class DesignTest {
         val s = Settings(tintedIcons = false, sound = false, haptics = false)
         assertEquals(s, JsonCodec.decode(JsonCodec.encode(AppData(settings = s))).settings)
         assertTrue(JsonCodec.decode("""{"format":"habitgrid-sync","version":1,"habits":[],"settings":{}}""").settings.tintedIcons)
+        assertTrue("\"format\": \"hit-sync\"" in JsonCodec.encode(AppData()))
     }
 
     @Test fun timeLockOpensOnTimeAndNeverBlocksUndo() {

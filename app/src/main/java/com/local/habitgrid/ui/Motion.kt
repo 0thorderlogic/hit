@@ -39,12 +39,17 @@ fun View.motionAwareComposer(lifecycle: Lifecycle): CompositionContext =
     createLifecycleAwareWindowRecomposer(Motion(context.applicationContext), lifecycle)
 
 /** Touch, hover and focus feedback with no movement, in place of ripples while animations are off. */
-object StillIndication : IndicationNodeFactory {
-    override fun create(interactionSource: InteractionSource): DelegatableNode = Highlight(interactionSource)
-    override fun hashCode() = 1
+val StillIndication: IndicationNodeFactory = Still(0.18f)
+
+/** For the view switcher: its moving highlight already answers a tap, so only focus and hover show. */
+val QuietIndication: IndicationNodeFactory = Still(0f)
+
+private class Still(private val pressed: Float) : IndicationNodeFactory {
+    override fun create(interactionSource: InteractionSource): DelegatableNode = Highlight(interactionSource, pressed)
+    override fun hashCode() = pressed.hashCode()
     override fun equals(other: Any?) = other === this
 
-    private class Highlight(private val source: InteractionSource) : Modifier.Node(), DrawModifierNode {
+    private class Highlight(private val source: InteractionSource, private val pressed: Float) : Modifier.Node(), DrawModifierNode {
         private var alpha by mutableFloatStateOf(0f)
 
         override fun onAttach() {
@@ -58,7 +63,7 @@ object StillIndication : IndicationNodeFactory {
                         is FocusInteraction.Unfocus -> active -= i.focus
                         is HoverInteraction.Exit -> active -= i.enter
                     }
-                    alpha = when { active.any { it is PressInteraction.Press } -> 0.18f; active.any { it is FocusInteraction.Focus } -> 0.14f; active.isNotEmpty() -> 0.08f; else -> 0f }
+                    alpha = when { active.any { it is PressInteraction.Press } -> pressed; active.any { it is FocusInteraction.Focus } -> 0.14f; active.isNotEmpty() -> 0.08f; else -> 0f }
                 }
             }
         }

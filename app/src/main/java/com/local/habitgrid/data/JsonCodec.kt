@@ -10,7 +10,7 @@ import org.json.JSONObject
  * The on-disk format and the sync/export format are the same document:
  *
  * {
- *   "format": "habitgrid-sync", "version": 1, "exportedAt": "2026-12-23T10:00:00Z",
+ *   "format": "hit-sync", "version": 1, "exportedAt": "2026-12-23T10:00:00Z",
  *   "habits": [...], "categories": [...], "reminders": [...], "entries": [...],
  *   "tombstones": { "habit:<id>": 1766484000000 },
  *   "settings": {...}          // device preferences; ignored when importing
@@ -19,7 +19,9 @@ import org.json.JSONObject
  * Every record carries "updatedAt" (epoch ms) so two copies can be merged record by record.
  */
 object JsonCodec {
-    const val FORMAT = "habitgrid-sync"
+    const val FORMAT = "hit-sync"
+    /** What files were labelled before the app was renamed. Still read, never written. */
+    private const val OLD_FORMAT = "habitgrid-sync"
     const val VERSION = 1
 
     fun encode(data: AppData): String {
@@ -46,7 +48,7 @@ object JsonCodec {
             throw IllegalArgumentException("Not a JSON file", e)
         }
         val format = root.optString("format", "")
-        if (format != FORMAT || !root.has("habits")) {
+        if (format !in setOf(FORMAT, OLD_FORMAT) || !root.has("habits")) {
             throw IllegalArgumentException("Not a hit sync file")
         }
         if (root.optInt("version", 1) > VERSION) {

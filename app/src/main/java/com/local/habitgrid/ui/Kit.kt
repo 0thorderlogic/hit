@@ -2,9 +2,7 @@ package com.local.habitgrid.ui
 
 import android.graphics.Bitmap
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.AnimationVector4D
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.TwoWayConverter
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.keyframes
@@ -67,7 +65,6 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -78,8 +75,6 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -94,6 +89,7 @@ import com.local.habitgrid.data.TrackKind
 import com.local.habitgrid.logic.Logic
 import java.time.DayOfWeek
 import java.time.LocalDate
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -403,14 +399,11 @@ fun Rule() = Box(Modifier.fillMaxWidth().height(1.dp).background(LocalLook.curre
 
 private val Tabs = listOf("Grid" to Glyphs.Grid, "Today" to Glyphs.Today, "Week" to Glyphs.Week, "Stats" to Glyphs.Stats)
 
-private val FourFloats = TwoWayConverter<List<Float>, AnimationVector4D>(
-    { AnimationVector4D(it[0], it[1], it[2], it[3]) }, { listOf(it.v1, it.v2, it.v3, it.v4) },
-)
-
 /**
- * The floating view switcher. The highlight slides to the picked view, which shows its name.
- * One animation holds how open each tab is (0..1). It is only read while measuring and drawing,
- * so nothing recomposes while the pill moves.
+ * The floating view switcher. The highlight glides to the picked view, which shows its name.
+ * One number, where the highlight is (0..3), drives everything. Every open tab is as wide as the
+ * longest name, so the dock never changes size. The number is only read while drawing, so nothing
+ * recomposes or gets laid out again on the way.
  */
 @Composable
 fun PillNav(selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
@@ -418,72 +411,71 @@ fun PillNav(selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifie
     val bold = T.bold
     val measurer = rememberTextMeasurer()
     val labels = remember(measurer, bold) { Tabs.map { (name) -> measurer.measure(name, bold) } }
+    val longest = labels.maxOf { it.size.width }
     val icons = Tabs.map { (_, icon) -> rememberVectorPainter(icon) }
-    val open = remember { Animatable(Tabs.indices.map { if (it == selected) 1f else 0f }, FourFloats) }
-    LaunchedEffect(selected) { open.animateTo(Tabs.indices.map { if (it == selected) 1f else 0f }, spring(0.8f, 800f)) }
+    val openWidth = with(LocalDensity.current) { longest.toDp() } + 66.dp
+    val at = remember { Animatable(selected.toFloat()) }
+    LaunchedEffect(selected) { at.animateTo(selected.toFloat(), Glide) }
+    // Only the view being left and the one being opened show a name, not those passed on the way.
+    val trip = remember { intArrayOf(selected, selected) }
+    if (selected != trip[1]) { trip[0] = trip[1]; trip[1] = selected }
 
-    fun Density.width(i: Int) = lerp(52.dp.toPx(), labels[i].size.width + 66.dp.toPx(), open.value[i])
-
-    Layout(
-        content = {
-            Tabs.forEachIndexed { i, (name) ->
-                Box(
-                    Modifier.clip(RoundedCornerShape(24.dp)).clickable(role = Role.Tab) { onSelect(i) }
-                        .semantics { contentDescription = name; stateDescription = if (i == selected) "Selected" else "Not selected" }
-                        .drawBehind {
-                            val f = open.value[i].coerceIn(0f, 1f)
-                            val s = 22.dp.toPx()
-                            translate(lerp(15.dp.toPx(), 18.dp.toPx(), f), (size.height - s) / 2) {
-                                with(icons[i]) { draw(Size(s, s), colorFilter = ColorFilter.tint(lerp(look.muted, look.accent, f))) }
-                            }
-                            // The name fades in over the second half, once there is room for it.
-                            val a = (f * 2 - 1).coerceIn(0f, 1f)
-                            if (a > 0f) drawText(labels[i], look.accent, Offset(48.dp.toPx(), (size.height - labels[i].size.height) / 2), a)
-                        },
-                )
-            }
-        },
-        modifier = modifier.drawBehind {
+    Box(
+        modifier.drawBehind {
             for (n in 1..6) drawRoundRect(Color.Black, Offset(-n * 2.dp.toPx(), n * 1.dp.toPx()), Size(size.width + n * 4.dp.toPx(), size.height + n * 2.dp.toPx()), CornerRadius(size.height), alpha = if (look.dark) 0.09f else 0.018f)
             drawRoundRect(look.pill, cornerRadius = CornerRadius(size.height / 2))
             drawRoundRect(if (look.dark) Color(0xFF36424E) else look.line, cornerRadius = CornerRadius(size.height / 2), style = Stroke(1.dp.toPx()))
-            var left = 6.dp.toPx()
-            var x = 0f
-            var w = 0f
-            var sum = 0f
-            for (i in Tabs.indices) {
-                val f = open.value[i]
-                x += f * left
-                w += f * (labels[i].size.width + 66.dp.toPx())
-                sum += f
-                left += width(i) + 4.dp.toPx()
-            }
-            drawRoundRect(look.pillOn, Offset(x / sum, 6.dp.toPx()), Size(w / sum, 48.dp.toPx()), CornerRadius(24.dp.toPx()))
         },
-    ) { items, _ ->
-        val high = 48.dp.roundToPx()
-        val placed = items.mapIndexed { i, m -> m.measure(Constraints.fixed(width(i).roundToInt().coerceAtLeast(0), high)) }
-        val gap = 4.dp.roundToPx()
-        val edge = 6.dp.roundToPx()
-        layout(placed.sumOf { it.width } + gap * (placed.size - 1) + edge * 2, high + edge * 2) {
-            var x = edge
-            placed.forEach { it.place(x, edge); x += it.width + gap }
+    ) {
+        Box(Modifier.matchParentSize().graphicsLayer().drawBehind {
+            val p = at.value.coerceIn(0f, Tabs.lastIndex.toFloat())
+            val wide = openWidth.toPx()
+            val extra = wide - 52.dp.toPx()
+            val left = 6.dp.toPx() + 56.dp.toPx() * p
+            drawRoundRect(look.pillOn, Offset(left, 6.dp.toPx()), Size(wide, 48.dp.toPx()), CornerRadius(24.dp.toPx()))
+            var x = 6.dp.toPx()
+            for (i in Tabs.indices) {
+                val f = (1f - abs(p - i)).coerceAtLeast(0f)
+                val s = 22.dp.toPx()
+                val iconX = x + lerp(15.dp.toPx(), 18.dp.toPx() + (longest - labels[i].size.width) / 2f, f)
+                translate(iconX, (size.height - s) / 2) {
+                    with(icons[i]) { draw(Size(s, s), colorFilter = ColorFilter.tint(lerp(look.muted, look.accent, f))) }
+                }
+                val a = (f * 2 - 1).coerceIn(0f, 1f)
+                // Cut off at the highlight's edge, so the name is uncovered as the highlight arrives.
+                if (a > 0f && i in trip) clipRect(left, 0f, left + wide - 10.dp.toPx(), size.height) {
+                    drawText(labels[i], look.accent, Offset(iconX + 30.dp.toPx(), (size.height - labels[i].size.height) / 2), a)
+                }
+                x += 56.dp.toPx() + extra * f
+            }
+        })
+        Row(Modifier.padding(6.dp), Arrangement.spacedBy(4.dp)) {
+            Tabs.forEachIndexed { i, (name) ->
+                Box(
+                    Modifier.size(if (i == selected) openWidth else 52.dp, 48.dp).clip(RoundedCornerShape(24.dp))
+                        .clickable(null, QuietIndication, role = Role.Tab) { onSelect(i) }
+                        .semantics { contentDescription = name; stateDescription = if (i == selected) "Selected" else "Not selected" },
+                )
+            }
         }
     }
 }
+
+/** How the switcher's highlight moves: quick to leave, soft to land, no wobble. */
+private val Glide = spring<Float>(1f, 600f)
 
 /** The switcher as a floating rail, for tablets, unfolded phones and landscape. */
 @Composable
 fun RailNav(selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     val look = LocalLook.current
-    val y = animateDpAsState(6.dp + 60.dp * selected, spring(0.8f, 800f), label = "y")
+    val y = animateDpAsState(6.dp + 60.dp * selected, spring(1f, 600f), label = "y")
     Box(modifier.clip(RoundedCornerShape(26.dp)).background(look.pill).border(1.dp, if (look.dark) Color(0xFF36424E) else look.line, RoundedCornerShape(26.dp)).size(76.dp, 248.dp)) {
         Box(Modifier.offset { IntOffset(6.dp.roundToPx(), y.value.roundToPx()) }.size(64.dp, 56.dp).background(look.pillOn, RoundedCornerShape(20.dp)))
         Column(Modifier.padding(6.dp), Arrangement.spacedBy(4.dp)) {
             Tabs.forEachIndexed { i, (name, icon) ->
                 val on = i == selected
                 Column(
-                    Modifier.size(64.dp, 56.dp).clip(RoundedCornerShape(20.dp)).clickable(role = Role.Tab) { onSelect(i) }
+                    Modifier.size(64.dp, 56.dp).clip(RoundedCornerShape(20.dp)).clickable(null, QuietIndication, role = Role.Tab) { onSelect(i) }
                         .semantics(mergeDescendants = true) { stateDescription = if (on) "Selected" else "Not selected" },
                     Arrangement.Center, Alignment.CenterHorizontally,
                 ) {

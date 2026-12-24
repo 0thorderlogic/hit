@@ -4,6 +4,7 @@ import android.content.Context
 import com.local.habitgrid.reminders.ReminderScheduler
 import com.local.habitgrid.widgets.Widgets
 import java.io.File
+import java.io.FileOutputStream
 import java.time.LocalDate
 import java.util.UUID
 import java.util.concurrent.Executors
@@ -69,9 +70,15 @@ object Repo {
     /** Runs [block] on the writer thread once every change made so far is on disk and drawn. */
     fun afterPendingWrites(block: () -> Unit) = io.execute(block)
 
+    /** Waits until the bytes are really on storage, so a dead battery can't leave an empty file behind. */
+    private fun writeSynced(target: File, text: String) = FileOutputStream(target).use {
+        it.write(text.toByteArray())
+        it.fd.sync()
+    }
+
     private fun writeAtomically(target: File, text: String) {
         val tmp = File(target.parentFile, target.name + ".tmp")
-        tmp.writeText(text)
+        writeSynced(tmp, text)
         if (!tmp.renameTo(target)) {
             target.delete()
             tmp.renameTo(target)
@@ -208,7 +215,7 @@ object Repo {
     fun backup(reason: String) {
         val dir = File(appContext.filesDir, "backups").apply { mkdirs() }
         val text = JsonCodec.encode(state.value)
-        File(dir, "habitgrid-$reason-${System.currentTimeMillis()}.json").writeText(text)
+        writeSynced(File(dir, "hit-$reason-${System.currentTimeMillis()}.json"), text)
         dir.listFiles()?.sortedByDescending { it.lastModified() }?.drop(MAX_BACKUPS)?.forEach { it.delete() }
     }
 }
