@@ -2,6 +2,8 @@ package com.local.habitgrid
 
 import com.local.habitgrid.art.EmojiSearch
 import com.local.habitgrid.art.Hues
+import com.local.habitgrid.art.Sound
+import com.local.habitgrid.art.animalSound
 import com.local.habitgrid.art.contrast
 import com.local.habitgrid.art.hue
 import com.local.habitgrid.art.isLetterIcon
@@ -69,6 +71,15 @@ class DesignTest {
         assertEquals(s, JsonCodec.decode(JsonCodec.encode(AppData(settings = s))).settings)
         assertTrue(JsonCodec.decode("""{"format":"habitgrid-sync","version":1,"habits":[],"settings":{}}""").settings.tintedIcons)
         assertTrue("\"format\": \"hit-sync\"" in JsonCodec.encode(AppData()))
+    }
+
+    @Test fun onlyDogsAndCatsSpeak() {
+        // With and without the invisible "show as emoji" mark that some of them carry.
+        for (d in listOf("🐶", "🐕", "🐕\uFE0F", "🦮", "🐕‍🦺", "🐩")) assertEquals(Sound.WOOF, animalSound(d))
+        for (c in listOf("🐱", "🐈", "🐈\uFE0F", "🐈‍⬛", "😺")) assertEquals(Sound.MEOW, animalSound(c))
+        for (x in listOf("🐺", "🦁", "🐾", "🏃", "D", "")) assertEquals(null, animalSound(x))
+        val off = Settings(animalSounds = false)
+        assertEquals(off, JsonCodec.decode(JsonCodec.encode(AppData(settings = off))).settings)
     }
 
     @Test fun timeLockOpensOnTimeAndNeverBlocksUndo() {

@@ -13,8 +13,8 @@ android {
         applicationId = "xyz.a115.hit"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "2.1"
+        versionCode = 4
+        versionName = "2.1.1"
     }
 
     System.getenv("KEYSTORE_FILE")?.let { path ->

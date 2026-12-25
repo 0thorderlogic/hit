@@ -97,6 +97,8 @@ data class Settings(
     /** Icons in the habit's colour (true) or the phone's own emoji colours (false). */
     val tintedIcons: Boolean = true,
     val sound: Boolean = true,
+    /** Dog and cat habits woof and meow, on widgets too. Needs [sound]. */
+    val animalSounds: Boolean = true,
     val haptics: Boolean = true,
     val animations: Boolean = true,
     val font: AppFont = AppFont.NUNITO,

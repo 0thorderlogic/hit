@@ -184,6 +184,7 @@ object JsonCodec {
         put("hideCompleted", s.hideCompleted)
         put("tintedIcons", s.tintedIcons)
         put("sound", s.sound)
+        put("animalSounds", s.animalSounds)
         put("haptics", s.haptics)
         put("animations", s.animations)
         put("font", s.font.name)
@@ -196,6 +197,7 @@ object JsonCodec {
         hideCompleted = o.optBoolean("hideCompleted", false),
         tintedIcons = o.optBoolean("tintedIcons", true),
         sound = o.optBoolean("sound", true),
+        animalSounds = o.optBoolean("animalSounds", true),
         haptics = o.optBoolean("haptics", true),
         animations = o.optBoolean("animations", true),
         font = enumOr(o.optString("font"), AppFont.NUNITO),

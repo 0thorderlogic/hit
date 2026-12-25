@@ -12,6 +12,8 @@ import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
 import android.widget.RemoteViews
+import com.local.habitgrid.data.HabitType
+import com.local.habitgrid.art.Sfx
 import com.local.habitgrid.MainActivity
 import com.local.habitgrid.R
 import com.local.habitgrid.art.BlackSkin
@@ -25,6 +27,7 @@ import com.local.habitgrid.data.TapMode
 import com.local.habitgrid.data.TrackKind
 import com.local.habitgrid.data.entryKey
 import com.local.habitgrid.logic.Logic
+import java.util.concurrent.atomic.AtomicInteger
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -290,8 +293,12 @@ class WidgetActionReceiver : BroadcastReceiver() {
                 // The picture may be older than the rules it was drawn under: check them again.
                 if (Logic.needsPhrase(habit, date, today, amount, next) || (date == today && Logic.isLocked(habit, amount, LocalTime.now()))) return Widgets.refreshAll(context)
                 val pending = goAsync()
+                // Android may stop the app once this finishes, so wait for both the save and the sound.
+                val left = AtomicInteger(2)
+                val finish = { if (left.decrementAndGet() == 0) pending.finish() }
                 Repo.setEntry(habit.id, date, next, old?.note ?: "")
-                Repo.afterPendingWrites { pending.finish() }
+                Repo.afterPendingWrites(finish)
+                Sfx.playFromWidget(context, if (habit.type == HabitType.BUILD && next > amount) habit.emoji else "", finish)
             }
             Widgets.ACTION_PINNED -> {
                 val widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)

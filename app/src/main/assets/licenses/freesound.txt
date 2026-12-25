@@ -1,0 +1,10 @@
+Dog: first bark of "LBS_FX DOG Small Alert Bark001.wav" by LittleBigSounds
+https://freesound.org/s/163459/
+
+Cat: "Cat Meow" by Mafon2
+https://freesound.org/s/436541/
+
+Both were trimmed and their volume adjusted for hit.
+
+License: Creative Commons Zero, CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/

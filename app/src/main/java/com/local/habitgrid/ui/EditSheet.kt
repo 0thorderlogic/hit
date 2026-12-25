@@ -372,7 +372,7 @@ fun IconSheet(o: Overlay.Icon) {
             items(found, key = { it }) { e ->
                 val on = e == icon
                 BoxWithConstraints(Modifier.aspectRatio(1f).then(if (on) Modifier.border(2.dp, Color(tone(o.color, look.dark).base), RoundedCornerShape(15.dp)) else Modifier), Alignment.Center) {
-                    IconTile(e, o.color, if (on) maxWidth - 8.dp else maxWidth, desc = e, lazy = true, onClick = { icon = e; Sfx.play(Sound.TAP) })
+                    IconTile(e, o.color, if (on) maxWidth - 8.dp else maxWidth, desc = e, lazy = true, onClick = { icon = e; Sfx.play(Sound.TAP, e) })
                 }
             }
         }

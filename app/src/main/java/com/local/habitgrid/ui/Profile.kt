@@ -177,6 +177,7 @@ fun ProfilePage(data: AppData) {
 
         Head("Feel")
         Toggle("Sound effects", "Taps, check-ins and streaks", s.sound) { x, v -> x.copy(sound = v) }
+        if (s.sound) Toggle("Animal sounds", "Dogs woof, cats meow. Widgets too", s.animalSounds) { x, v -> x.copy(animalSounds = v) }
         Toggle("Vibration", "A short buzz when you check in", s.haptics) { x, v -> x.copy(haptics = v) }
         Toggle("Animations", "Turn off to stop all movement", s.animations) { x, v -> x.copy(animations = v) }
 
@@ -323,7 +324,7 @@ fun ArchivePage(data: AppData) {
 @Composable
 fun LicensesPage() {
     val context = LocalContext.current
-    val files = listOf("Nunito" to "nunito", "Inter" to "inter", "Fira Sans" to "firasans", "Interface sounds" to "kenney", "Emoji names, from Emojibase" to "emojibase", "Colors, from Tailwind CSS" to "tailwind")
+    val files = listOf("Nunito" to "nunito", "Inter" to "inter", "Fira Sans" to "firasans", "Interface sounds" to "kenney", "Dog and cat sounds" to "freesound", "Emoji names, from Emojibase" to "emojibase", "Colors, from Tailwind CSS" to "tailwind")
     var open by remember { mutableStateOf<String?>(null) }
     Page("Licenses") {
         Text("hit bundles these free fonts, sounds and lists.", Modifier.padding(bottom = 12.dp), color = LocalLook.current.muted)

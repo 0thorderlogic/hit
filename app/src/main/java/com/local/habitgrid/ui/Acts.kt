@@ -69,9 +69,16 @@ class Acts {
     var tabAsked by mutableStateOf<Int?>(null)
 
     fun open(o: Overlay) {
-        if (paned && o is Overlay.HabitSheet) { picked = o.id; Sfx.play(Sound.TAP); return }
+        if (paned && o is Overlay.HabitSheet) { picked = o.id; Sfx.play(Sound.TAP, iconOf(o)); return }
         layers += Layer(o)
-        Sfx.play(Sound.OPEN)
+        Sfx.play(Sound.OPEN, iconOf(o))
+    }
+
+    /** The habit icon that was tapped to open [o], if that's how it opened. */
+    private fun iconOf(o: Overlay): String = when (o) {
+        is Overlay.HabitSheet -> Repo.state.value.habits[o.id]?.emoji ?: ""
+        is Overlay.Icon -> o.icon
+        else -> ""
     }
 
     fun close(quiet: Boolean = false, force: Boolean = false) {
@@ -158,7 +165,7 @@ class Acts {
         Repo.setEntry(id, date, amount, note)
         if (amount == old) return
         val better = if (h.type == HabitType.BUILD) amount > old else amount < old
-        Sfx.play(if (better) Sound.CHECK else Sound.UNCHECK)
+        if (better) Sfx.play(Sound.CHECK, h.emoji) else Sfx.play(Sound.UNCHECK)
         view?.let { Sfx.buzz(it.context, better) }
         val after = Repo.state.value
         val now = Logic.todayProgress(after.activeHabits(), after.entriesByHabit(), today)

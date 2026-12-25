@@ -48,7 +48,7 @@ There is no server. You move one file yourself:
 
 ## Credits
 
-Sounds by [Kenney](https://kenney.nl) (CC0). 
+Sounds by [Kenney](https://kenney.nl), the dog by [LittleBigSounds](https://freesound.org/s/163459/) and the cat by [Mafon2](https://freesound.org/s/436541/) (all CC0).
 
 Fonts: Nunito, Inter and Fira Sans in the app, Gabarito and Figtree on the website (all OFL).
 
